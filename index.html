@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>XSP paper trades</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpath d='M5 21l7-7 5 5 10-11' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#111417,#eef1f3);--soft:light-dark(#48525a,#a5afb7);--card:light-dark(#fff,#21262a);
+--line:light-dark(#b9c2c9,#3a4248);--head:light-dark(#111417,#0c0e10);--red:light-dark(#c81e12,#ff6a5c);--new:light-dark(#257de0,#338ced);--old:light-dark(#f47230,#e76624)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:24px}h2{font-size:22px;margin-bottom:14px}p{margin:0}
+.band{padding:22px max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--head);color:#fff}header>div{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header p{color:#c3cbd1;font-size:14px}
+button,input{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button{cursor:pointer;font-weight:500}button.main,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header button{background:none;color:#fff;border-color:#5b656d}
+:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}
+.card{background:var(--card);border-radius:8px;padding:18px 20px}
+.big{font-size:clamp(46px,8vw,84px);margin:10px 0 8px}
+.neg{color:var(--red)}.soft{color:var(--soft);font-size:14px}
+.strips{display:grid;gap:8px}.strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:center;padding:13px 18px}
+.strip b{font-weight:600}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--soft)}.dot.new{background:var(--new)}.dot.old{background:var(--old)}
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--bg);margin:34px 0 30px}.bar i{position:absolute;top:-5px;width:4px;height:24px;border-radius:2px;background:var(--soft);translate:-50%}
+.bar i.now{background:var(--ink);width:8px}.bar i.stop{background:var(--red)}
+.bar span{position:absolute;font-size:13px;white-space:nowrap;translate:-50%}.bar .t{top:-28px;font-weight:600}.bar .b{top:22px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-weight:500;color:var(--soft);font-size:14px}th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}.r{text-align:right}td.r+td,th.r+th{padding-left:14px}
+svg{display:block;width:100%;height:270px}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 10px;border-radius:6px;white-space:pre}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tools input{flex:1 1 160px}
+#log{max-height:420px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overscroll-behavior:contain}
+#log div{display:grid;grid-template-columns:118px 46px minmax(0,1fr);gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}#log p{overflow-wrap:anywhere}#log .warn p{color:var(--red);font-weight:600}
+#connect{display:grid;gap:14px;max-width:620px}#connect label{display:grid;gap:5px;font-weight:500}#connect input{width:100%}
+#note{background:var(--red);color:light-dark(#fff,#16191c);padding:10px max(4vw,16px);font-weight:500}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}.stack td{display:flex;justify-content:space-between;gap:14px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);text-align:left}#log div{grid-template-columns:auto 1fr}#log p{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="band"><div><h1>XSP paper trades</h1><p id="fresh" role="status"></p><button id="leave" hidden>Disconnect</button></div></header>
+<div id="note" role="alert" hidden></div>
+
+<main id="start" class="band" hidden>
+  <form id="connect" class="card">
+    <h2>Connect your Google Sheet</h2>
+    <p>Paste the web app address and the view key from Google Apps Script. They stay in this browser.</p>
+    <label>Web app address<input id="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+    <label>View key<input id="key" type="password" autocomplete="off" required></label>
+    <div class="tools"><button class="main" id="go">Connect</button><button type="button" id="demo">See it with example data</button></div>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <section class="band"><div class="top">
+    <div class="card"><p id="day"></p><p class="big" id="today"></p><p class="soft" id="todayText"></p></div>
+    <div class="strips" id="strips"></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div><h2>Open trades, new bot</h2><div class="open" id="open"></div></div></section>
+  <section class="band" style="padding-top:0"><div class="card" style="position:relative"><h2>Result so far</h2><p class="soft" id="legend"></p><svg id="chart" role="img" aria-label="Total result of both bots by day"></svg><div class="tip" id="tip" hidden></div></div></section>
+  <section class="band" style="padding-top:0"><div class="card"><h2>Trades</h2><table class="stack"><thead><tr><th>Day<th>Bot<th>Trade<th>Opened<th>Closed<th class="r">Sold at<th>Why it closed<th class="r">Result</tr></thead><tbody id="trades"></tbody></table><button id="more" hidden>Show all trades</button></div></section>
+  <section class="band" style="padding-top:0"><div class="card"><h2>What the options pay</h2><p class="soft" id="qtime"></p><table class="stack"><thead><tr><th>For<th>Spread<th class="r">Sell now<th class="r">Middle price<th class="r">Our estimate</tr></thead><tbody id="quotes"></tbody></table></div></section>
+  <section class="band" style="padding-top:0"><div class="card"><h2>Live log</h2><div class="tools"><button data-bot="" aria-pressed="true">Both bots</button><button data-bot="new" aria-pressed="false">New</button><button data-bot="old" aria-pressed="false">Old</button><input id="find" type="search" placeholder="Search the log" aria-label="Search the log"></div><div id="log" tabindex="0" aria-label="Log lines, newest first"></div></div></section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'xsp-live', EVERY = 20000;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => v === '' || v == null || isNaN(v) ? null : Number(v);
+const usd = (v, sign) => v == null ? '' : (v < 0 ? '−' : sign && v > 0 ? '+' : '') + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const res = v => `<span style="white-space:nowrap" class="${v < 0 ? 'neg' : ''}">${usd(v, true)}</span>`;
+const fmt = o => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', ...o});
+const clock = fmt({hour: 'numeric', minute: '2-digit', hour12: true}), stamp = fmt({day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+const day = d => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}).format(new Date(d + 'T00:00Z'));
+const nyDay = t => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(t);
+const NAME = {E1: 'Condor', E2: 'Failed breakout', E3: 'Breakout'}, BOT = {new: 'New bot', old: 'Old bot'};
+const WHY = {STOP_LOSS: 'Stop-loss', EOD_EXIT: 'Planned exit', KILL_EXIT: 'Daily loss limit', CE_LEG_STOP: 'Call side stop-loss', PE_LEG_STOP: 'Put side stop-loss', CLOSED: 'Closed', SETTLED_ESTIMATE: 'Estimated at the close'};
+const why = s => s.split(' + ').map(x => WHY[x] || x.replaceAll('_', ' ').toLowerCase()).join(' and ');
+// New York date and time to a moment, right in summer and winter time
+function ny(d, hm) {
+  const t = Date.parse(`${d}T${hm.slice(0, 5)}:00Z`);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}).formatToParts(t).map(x => [x.type, x.value]));
+  return 2 * t - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+}
+const at = (d, hm) => hm ? clock.format(ny(d, hm)) : '';
+let cfg = null, data = null, example = false, timer = 0, bot = '', all = false, fails = 0, run = 0;
+
+const good = c => c && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url) && c.key;
+async function ask(c) {
+  const r = await fetch(c.url, {method: 'POST', body: JSON.stringify({action: 'read', key: c.key}), redirect: 'follow', credentials: 'omit', signal: AbortSignal.timeout(40000)});
+  const j = await r.json();
+  if (!j.ok) throw Object.assign(new Error(j.error), {said: true});
+  return j;
+}
+function note(t) { $('note').hidden = !t; $('note').textContent = t || ''; }
+async function load() {
+  clearTimeout(timer);
+  if (!cfg || document.hidden) return;
+  const mine = ++run;
+  try { const got = await ask(cfg); if (mine !== run || !cfg) return; data = got; data.skew = Date.now() - got.now; fails = 0; note(''); draw(); }
+  catch (e) {
+    if (mine !== run || !cfg) return;
+    fails++;
+    if (e.said && e.message === 'wrong key') { note('The view key is not accepted any more. Disconnect and paste the new one.'); return; }
+    if (fails > 1 || !data) note('No answer from the Google Sheet. The numbers below may be old. Trying again.');
+  }
+  timer = setTimeout(load, Math.min(EVERY * 2 ** Math.min(fails, 4), 300000));
+}
+function show(on) { $('start').hidden = on; $('app').hidden = !on; $('leave').hidden = !on; $('leave').textContent = example ? 'Close the example' : 'Disconnect'; }
+
+function draw() {
+  const now = Date.now() - (data.skew || 0), st = data.status || {}, n = st.new || {};
+  const T = data.trades.map(r => ({id: r[0], date: r[1], bot: r[2], eng: r[3], what: r[4], in: r[5], sold: num(r[6]), out: r[7], why: r[8], usd: num(r[9])}))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.in.localeCompare(a.in));
+  const last = [T[0]?.date, n.date].filter(Boolean).sort().pop(), isToday = last === nyDay(now);
+  const open = n.date === last && n.open || [], sum = b => T.filter(t => t.date === last && t.bot === b && t.usd != null).reduce((s, t) => s + t.usd, 0);
+  const onNow = isToday && (n.running || st.old?.running);
+
+  $('day').textContent = last ? (isToday ? 'Today, ' : 'Last session, ') + day(last) : 'Waiting for the first session';
+  const done = last ? (n.date === last && n.realized != null ? n.realized : sum('new')) : null;
+  $('today').textContent = done == null ? '$0.00' : usd(done, true); $('today').className = 'big' + (done < 0 ? ' neg' : '');
+  $('todayText').textContent = last ? `New bot, closed trades after fees, per contract. Old bot:\u00a0${usd(sum('old'), true).replace('−', '−\u2060')}.` : 'Nothing has been traded yet. The bots start at 8:00 PM India time.';
+
+  const strip = (a, b) => `<div class="card strip"><span>${a}</span><b>${b}</b></div>`;
+  const state = b => { const s = st[b]; if (!s) return 'No data yet'; if (now - s.beat > 1000 * 60 * 20) return 'No signal from the Mac since ' + stamp.format(s.beat); return s.running ? 'Running' : 'Not running'; };
+  $('strips').innerHTML = strip('<i class="dot new"></i>New bot', esc(state('new'))) + strip('<i class="dot old"></i>Old bot', esc(state('old')))
+    + strip('XSP index', n.spot ? esc(Number(n.spot).toFixed(2)) + ` <span class="soft">at ${clock.format(n.state_at)}</span>` : 'No price yet')
+    + strip('Stopped by the loss limit', n.date === last && n.stopped?.length ? esc(n.stopped.map(x => x === 'E1' ? 'Condor' : 'Breakout engines').join(', ')) : 'No');
+  const beat = Math.max(n.beat || 0, st.old?.beat || 0);
+  $('fresh').textContent = example ? 'Example data, not real trades' : beat ? `Last sign from the Mac: ${stamp.format(beat)} India time` : 'Connected, waiting for the Mac';
+
+  $('open').innerHTML = open.length ? open.map(p => {
+    const top = Math.max(p.stop * 1.15, p.now * 1.1), x = v => Math.min(100, Math.max(0, v / top * 100)), pl = (p.sold - p.now) * 100;
+    const edge = v => `left:${Math.min(88, Math.max(10, x(v)))}%`;
+    return `<article class="card"><div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(NAME[p.eng] || p.eng)}<br><span class="soft">${esc(p.s)}/${esc(p.l)} ${p.right === 'P' ? 'put' : 'call'} spread</span></b><b>${res(pl)}</b></div>
+      <div class="bar"><i style="left:${x(p.sold)}%"></i><i class="stop" style="left:${x(p.stop)}%"></i><i class="now" style="left:${x(p.now)}%"></i>
+      <span class="t" style="${edge(p.now)}">Now ${usd(p.now)}</span><span class="b" style="${edge(p.sold)}">Sold ${usd(p.sold)}</span><span class="b" style="${edge(p.stop)}">Stop ${usd(p.stop)}</span></div>
+      <p class="soft">Price from ${clock.format(n.state_at)}, updated every 15 minutes. Before fees.</p></article>`; }).join('')
+    : `<p class="card">${onNow ? 'No open trade right now.' : 'No open trade. The market is closed or the bot is not running.'}</p>`;
+
+  const most = innerWidth < 760 ? 5 : 12, list = all ? T : T.slice(0, most);
+  $('trades').innerHTML = list.map(t => row([esc(day(t.date)), `<span><i class="dot ${t.bot === 'old' ? 'old' : 'new'}"></i>${esc(BOT[t.bot] || t.bot)}</span>`, `<span>${esc(NAME[t.eng] || t.eng)}<br><span class="soft">${esc(t.what)}</span></span>`,
+    at(t.date, t.in), t.out ? at(t.date, t.out) : 'Open', usd(t.sold), esc(why(t.why || '')) || '–', t.usd == null ? '–' : `<b>${res(t.usd)}</b>`], ['Day', 'Bot', 'Trade', 'Opened', 'Closed', 'Sold at', 'Why it closed', 'Result'], [5, 7])).join('')
+    || '<tr><td colspan="8">No trades yet.</td></tr>';
+  $('more').hidden = all || T.length <= most;
+
+  const q = data.quotes, lq = q[q.length - 1], qs = lq ? q.filter(r => r[0] === lq[0] && r[1].slice(0, 5) >= lq[1].slice(0, 3) + String(Math.floor(lq[1].slice(3, 5) / 15) * 15).padStart(2, '0')) : [];
+  $('qtime').textContent = lq ? `${day(lq[0])}, ${at(lq[0], lq[1])} India time, per share. The estimate is the price our backtest would use.` : '';
+  $('quotes').innerHTML = qs.map(r => row([esc(r[2].replace(/^E\d/, e => NAME[e] || e)), esc(r[3]), ...[4, 5, 6].map(i => usd(num(r[i])))], ['For', 'Spread', 'Sell now', 'Middle price', 'Our estimate'], [2, 3, 4])).join('') || '<tr><td colspan="5">No prices yet.</td></tr>';
+  drawLog(); chart(T);
+}
+const row = (cells, names, right) => `<tr>${cells.map((c, i) => `<td data-l="${names[i]}" class="${right.includes(i) ? 'r' : ''}">${c}</td>`).join('')}</tr>`;
+function drawLog() {
+  const f = $('find').value.trim().toLowerCase(), box = $('log'), keep = box.scrollTop;
+  const L = data.log.filter(r => (!bot || r[1] === bot) && (!f || String(r[2]).toLowerCase().includes(f))).slice().reverse();
+  box.innerHTML = L.map(r => `<div class="${/^\[(ALERT|DOWN)\]|^Error/.test(r[2]) ? 'warn' : ''}"><span class="soft">${stamp.format(Number(r[0]))}</span><span>${r[1] === 'old' ? 'Old' : 'New'}</span><p>${esc(r[2])}</p></div>`).join('') || '<p>No log lines.</p>';
+  box.scrollTop = keep;
+}
+
+let points = null;
+function chart(T) {
+  const svg = $('chart'), W = svg.clientWidth, H = 270, days = [...new Set(T.filter(t => t.usd != null).map(t => t.date))].sort();
+  points = null; $('tip').hidden = true;
+  if (!W) return;
+  $('legend').innerHTML = '<i class="dot new"></i>New bot &nbsp; <i class="dot old"></i>Old bot &nbsp; after fees, per contract';
+  if (!days.length) { svg.innerHTML = `<text x="0" y="40">The line starts after the first closed trade.</text>`; return; }
+  const S = ['new', 'old'].map(b => { let s = 0; return [0, ...days.map(d => s += T.filter(t => t.bot === b && t.date === d && t.usd != null).reduce((a, t) => a + t.usd, 0))]; });
+  const v = S.flat(), lo0 = Math.min(0, ...v), hi0 = Math.max(0, ...v), raw = (hi0 - lo0 || 10) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * mag).find(k => k >= raw);
+  const lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step || step, L = 58, R = 12, x = i => L + i * (W - L - R) / days.length, y = k => 14 + (hi - k) / (hi - lo) * (H - 48);
+  let g = '';
+  for (let k = lo; k <= hi + step / 2; k += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)" stroke-width="${Math.abs(k) < step / 2 ? 1.5 : .6}"/><text x="${L - 8}" y="${y(k) + 4}" text-anchor="end">${k < 0 ? '−' : ''}$${Math.abs(Math.round(k * 100) / 100)}</text>`;
+  const short = d => day(d).replace(/ \d{4}$/, '');
+  g += `<text x="${x(1)}" y="${H - 8}" text-anchor="${days.length > 1 ? 'middle' : 'end'}">${short(days[0])}</text>` + (days.length > 1 ? `<text x="${W - R}" y="${H - 8}" text-anchor="end">${short(days[days.length - 1])}</text>` : '');
+  S.forEach((s, j) => { const c = j ? 'var(--old)' : 'var(--new)'; g += `<path d="M${s.map((k, i) => `${x(i)} ${y(k)}`).join('L')}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x(s.length - 1)}" cy="${y(s[s.length - 1])}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`; });
+  svg.innerHTML = g + '<line id="hair" y1="14" y2="236" stroke="var(--soft)" visibility="hidden"/>';
+  points = {days, S, x};
+}
+$('chart').addEventListener('pointermove', e => {
+  if (!points) return;
+  const b = $('chart').getBoundingClientRect(), p = points, w = p.x(1) - p.x(0), i = Math.min(p.days.length, Math.max(1, Math.round((e.clientX - b.left - p.x(0)) / w))), t = $('tip'), h = $('hair');
+  h.setAttribute('x1', p.x(i)); h.setAttribute('x2', p.x(i)); h.setAttribute('visibility', 'visible');
+  t.hidden = false; t.textContent = `${day(p.days[i - 1])}\nNew bot ${usd(p.S[0][i], true)}\nOld bot ${usd(p.S[1][i], true)}`;
+  const c = t.parentElement.getBoundingClientRect();
+  t.style.left = Math.min(c.width - t.offsetWidth - 8, Math.max(8, b.left - c.left + p.x(i) + 12)) + 'px'; t.style.top = b.top - c.top + 16 + 'px';
+});
+$('chart').addEventListener('pointerleave', () => { $('tip').hidden = true; $('hair')?.setAttribute('visibility', 'hidden'); });
+
+function sample() {
+  const now = Date.now(), days = [], T = [], rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(42);
+  for (let t = now - 864e5 * 25; nyDay(t) < nyDay(now); t += 864e5) if (![0, 6].includes(new Date(nyDay(t) + 'T00:00Z').getUTCDay())) days.push(nyDay(t));
+  const today = nyDay(now); days.push(today);
+  for (const d of days) for (const b of ['new', 'old']) for (const e of ['E1', 'E2', 'E3']) {
+    if (rnd() < (e === 'E1' ? .15 : .5) || d === today && e !== 'E1') continue;
+    const live = d === today && b === 'new', c = .3 + Math.round(rnd() * 40) / 100, win = rnd() < .6, stop = e === 'E1' ? 1.75 : 1.6;
+    T.push([`${d} ${b} ${e}`, d, b, e, e === 'E1' ? '693/688P + 713/718C' : '705/700P', e === 'E1' ? (b === 'new' ? '10:15' : '09:45') : '11:00', c, live ? '' : win ? '15:45' : '12:40', live ? '' : win ? 'EOD_EXIT' : 'STOP_LOSS', live ? '' : Math.round((win ? c * 70 : -c * 100 * (stop - 1)) * 100 - 260) / 100]);
+  }
+  if (!T.some(t => t[0] === `${today} new E1`)) T.push([`${today} new E1`, today, 'new', 'E1', '693/688P + 713/718C', '10:15', .54, '', '', '']);
+  const s = {beat: now - 9000, running: true, log_at: now};
+  return {now, skew: 0, trades: T, status: {new: {...s, date: today, spot: 703.42, state_at: now - 240000, realized: 0, stopped: [], open: [{eng: 'E1', right: 'C', s: 713, l: 718, sold: .25, now: .17, stop: .44}, {eng: 'E1', right: 'P', s: 693, l: 688, sold: .29, now: .36, stop: .51}]}, old: s},
+    quotes: [[today, '11:15:02', 'E1 open trade', '713/718C', .13, .15, .2, 703.42], [today, '11:15:03', 'E1 open trade', '693/688P', .31, .34, .39, 703.42], [today, '11:15:04', 'E3 setup', '705/700P', 1.1, 1.14, 1.4, 703.42]],
+    log: [[now - 36e5, 'new', '[IB] connected to the paper login on port 7497'], [now - 33e5, 'old', 'ONLINE'], [now - 24e5, 'new', 'E1 ENTRY 713/718C and 693/688P'], [now - 15e5, 'new', '[ALERT] sees no price. Its stop-loss cannot work until the price is back.'], [now - 14e5, 'new', '[SOLVED] sees the price again'], [now - 24e4, 'new', 'spot 703.42 | open trades: E1 713/718C, E1 693/688P | realized $+0.00']]};
+}
+
+$('connect').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = {url: $('url').value.trim(), key: $('key').value.trim()};
+  if (!good(c)) return note('That is not a web app address. It starts with https://script.google.com/macros/s/ and ends with /exec.');
+  $('go').disabled = true; $('go').textContent = 'Connecting…';
+  try { await ask(c); localStorage.setItem(KEY, JSON.stringify(c)); $('key').value = ''; note(''); begin(c); }
+  catch (err) { note(err.said ? 'Google Sheet says: ' + err.message + '.' : 'No answer from that address. Check that the web app is deployed with access for "Anyone".'); }
+  $('go').disabled = false; $('go').textContent = 'Connect';
+});
+$('demo').onclick = () => { example = true; note(''); data = sample(); show(true); draw(); };
+$('leave').onclick = () => { clearTimeout(timer); run++; if (!example) localStorage.removeItem(KEY); cfg = data = null; example = all = false; note(''); $('fresh').textContent = ''; show(false); };
+$('more').onclick = () => { all = true; draw(); };
+$('find').oninput = drawLog;
+document.querySelectorAll('[data-bot]').forEach(b => b.onclick = () => { bot = b.dataset.bot; document.querySelectorAll('[data-bot]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawLog(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+new ResizeObserver(() => data && draw()).observe($('chart'));
+function begin(c) { cfg = c; example = false; show(true); $('fresh').textContent = 'Loading…'; load(); }
+let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+good(saved) ? begin(saved) : show(false);
+}
+</script>
+</body>
+</html>
